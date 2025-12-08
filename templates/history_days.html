@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Reflexion – Daily history</title>
+    <style>
+        body { font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif; max-width: 800px; margin: 2rem auto; padding: 0 1rem; }
+        h1 { margin-bottom: 0.5rem; }
+        a { color: #2563eb; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        ul { list-style: none; padding-left: 0; }
+        li { padding: 0.5rem 0; border-bottom: 1px solid #eee; }
+        .date { font-weight: 600; }
+        .preview { color: #555; font-size: 0.9rem; }
+        .nav { margin-bottom: 1rem; }
+    </style>
+</head>
+<body>
+    <div class="nav">
+        <a href="/today">← Back to today</a>
+    </div>
+
+    <h1>Daily history</h1>
+    <p>All days you’ve logged a reflection, newest first.</p>
+
+    {% if reflections %}
+        <ul>
+            {% for r in reflections %}
+                <li>
+                    <a href="/history/days/{{ r.entry_date }}">
+                        <span class="date">{{ r.entry_date }}</span>
+                    </a>
+                    <div class="preview">
+                        {{ r.q2_wins[:80] }}{% if r.q2_wins|length > 80 %}…{% endif %}
+                    </div>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No reflections yet. Start with <a href="/today">today’s reflection</a>.</p>
+    {% endif %}
+</body>
+</html>

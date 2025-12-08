@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <div class="page-title">Weekly history</div>
+  <p class="subtle">All weeks with generated summaries, newest first.</p>
+
+  {% if weeks %}
+    {% for week in weeks %}
+      <div class="card">
+        <div><strong>{{ week.week_start }} → {{ week.week_end }}</strong></div>
+        <div class="subtle">
+          <a href="/weekly?date_str={{ week.week_start }}">{{ week.preview }}</a>
+        </div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <p>No weekly summaries yet. Once you have reflections and generate a summary, they’ll show up here.</p>
+  {% endif %}
+{% endblock %}

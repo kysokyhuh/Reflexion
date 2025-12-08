@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Reflexion – {{ entry_date }}</title>
+    <style>
+        body { font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif; max-width: 800px; margin: 2rem auto; padding: 0 1rem; }
+        h1 { margin-bottom: 0.25rem; }
+        .subtitle { color: #666; margin-bottom: 1.5rem; }
+        .nav { margin-bottom: 1rem; }
+        h2 { margin-top: 1.5rem; font-size: 1rem; }
+        .answer { white-space: pre-wrap; border: 1px solid #ddd; padding: 0.75rem; border-radius: 4px; margin-top: 0.25rem; }
+        a { color: #2563eb; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div class="nav">
+        <a href="/history/days">← Back to daily history</a> ·
+        <a href="/today">Today</a>
+    </div>
+
+    <h1>Reflection for {{ entry_date }}</h1>
+    <div class="subtitle">
+        Read-only view of what you logged that day.
+    </div>
+
+    <h2>1. What did you work on?</h2>
+    <div class="answer">{{ reflection.q1_work }}</div>
+
+    <h2>2. What went well?</h2>
+    <div class="answer">{{ reflection.q2_wins }}</div>
+
+    <h2>3. What was hard or frustrating?</h2>
+    <div class="answer">{{ reflection.q3_challenges }}</div>
+
+    <h2>4. What did you want to improve tomorrow?</h2>
+    <div class="answer">{{ reflection.q4_improvements }}</div>
+</body>
+</html>

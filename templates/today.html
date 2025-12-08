@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Reflexion – Today</title>
+    <style>
+      body {
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        max-width: 800px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+      }
+      h1 {
+        margin-bottom: 0.25rem;
+      }
+      .subtitle {
+        color: #666;
+        margin-bottom: 1.5rem;
+      }
+      label {
+        font-weight: 600;
+        display: block;
+        margin-top: 1rem;
+      }
+      textarea {
+        width: 100%;
+        min-height: 80px;
+        padding: 0.5rem;
+        margin-top: 0.25rem;
+      }
+      button {
+        margin-top: 1.5rem;
+        padding: 0.6rem 1.2rem;
+        border: none;
+        border-radius: 4px;
+        background: #2563eb;
+        color: white;
+        font-size: 1rem;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #1d4ed8;
+      }
+      .flash {
+        margin-top: 1rem;
+        color: #16a34a;
+      }
+      .weekly-preview {
+        border: 1px solid #e5e5e5;
+        border-radius: 12px;
+        padding: 16px 20px;
+        margin-bottom: 24px;
+        background: #fafafa;
+      }
+      .weekly-preview-dates {
+        color: #666;
+        font-size: 0.9rem;
+        margin: 0.5rem 0 1rem 0;
+      }
+      .weekly-preview-hint {
+        color: #777;
+        font-size: 0.9rem;
+        margin-bottom: 1rem;
+      }
+      .weekly-preview-snippet {
+        font-family: system-ui, sans-serif;
+        font-size: 14px;
+        white-space: pre-wrap;
+        background: white;
+        padding: 12px;
+        border-radius: 4px;
+        margin: 1rem 0;
+        border: 1px solid #ddd;
+      }
+      .button-secondary {
+        display: inline-block;
+        padding: 8px 14px;
+        border-radius: 8px;
+        border: 1px solid #0066ff;
+        text-decoration: none;
+        font-size: 14px;
+        color: #0066ff;
+      }
+      .button-secondary:hover {
+        background: #f0f4ff;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Today’s reflection</h1>
+    <div class="subtitle">{{ today }} · Take 2 minutes to check in.</div>
+
+    {% if weekly_summary %}
+    <section class="weekly-preview">
+      <h2>This week so far</h2>
+      <p class="weekly-preview-dates">{{ week_start }} → {{ week_end }}</p>
+
+      <p class="weekly-preview-hint">
+        This is your generated weekly summary in markdown. You can tweak it on
+        the weekly review page.
+      </p>
+
+      <pre class="weekly-preview-snippet">
+{{ weekly_summary.raw_summary[:220] }}{% if weekly_summary.raw_summary|length > 220 %}…{% endif %}</pre
+      >
+
+      <p>
+        <a class="button-secondary" href="/weekly?date_str={{ week_start }}">
+          Open full weekly review
+        </a>
+      </p>
+    </section>
+    {% endif %}
+
+    <form method="post">
+      <label for="q1_work">1. What did you work on?</label>
+      <textarea id="q1_work" name="q1_work">
+{{ reflection.q1_work if reflection else "" }}</textarea
+      >
+
+      <label for="q2_wins">2. What went well?</label>
+      <textarea id="q2_wins" name="q2_wins">
+{{ reflection.q2_wins if reflection else "" }}</textarea
+      >
+
+      <label for="q3_challenges">3. What was hard or frustrating?</label>
+      <textarea id="q3_challenges" name="q3_challenges">
+{{ reflection.q3_challenges if reflection else "" }}</textarea
+      >
+
+      <label for="q4_improvements"
+        >4. What do you want to improve tomorrow?</label
+      >
+      <textarea id="q4_improvements" name="q4_improvements">
+{{ reflection.q4_improvements if reflection else "" }}</textarea
+      >
+
+      <button type="submit">Save today’s reflection</button>
+
+      {% if saved %}
+      <div class="flash">Saved!</div>
+      {% endif %}
+    </form>
+  </body>
+</html>

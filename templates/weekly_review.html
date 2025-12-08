@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Reflexion – Weekly review</title>
+    <style>
+      body {
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        max-width: 900px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+      }
+      h1 {
+        margin-bottom: 0.25rem;
+      }
+      .subtitle {
+        color: #666;
+        margin-bottom: 1.5rem;
+      }
+      .nav {
+        margin-bottom: 1rem;
+      }
+      a {
+        color: #2563eb;
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      .week-range {
+        font-weight: 600;
+      }
+      .section {
+        margin-top: 2rem;
+      }
+      .reflection-card {
+        border: 1px solid #eee;
+        border-radius: 4px;
+        padding: 0.75rem 1rem;
+        margin-bottom: 0.75rem;
+      }
+      .reflection-date {
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+      }
+      .summary-box {
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        padding: 1rem;
+        white-space: pre-wrap;
+      }
+      button {
+        padding: 0.5rem 1rem;
+        border-radius: 4px;
+        border: none;
+        background: #2563eb;
+        color: white;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #1d4ed8;
+      }
+      .empty {
+        color: #777;
+      }
+      .btn-primary {
+        padding: 0.5rem 1rem;
+        border-radius: 4px;
+        border: none;
+        background: #2563eb;
+        color: white;
+        cursor: pointer;
+      }
+      .btn-primary:hover {
+        background: #1d4ed8;
+      }
+      .btn-secondary {
+        padding: 0.5rem 1rem;
+        border-radius: 4px;
+        border: 1px solid #ccc;
+        background: white;
+        color: #333;
+        cursor: pointer;
+      }
+      .btn-secondary:hover {
+        background: #f5f5f5;
+      }
+      .weekly-summary-actions {
+        margin-top: 0.75rem;
+        display: flex;
+        gap: 0.5rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="nav">
+      <a href="/today">Today</a> ·
+      <a href="/history/days">Daily history</a>
+    </div>
+
+    <h1>Weekly review</h1>
+    <div class="subtitle">
+      <span class="week-range">{{ week_start }} → {{ week_end }}</span>
+    </div>
+
+    <div class="section">
+      <h2>Reflections this week</h2>
+      {% if reflections %} {% for r in reflections %}
+      <div class="reflection-card">
+        <div class="reflection-date">{{ r.entry_date }}</div>
+        <div><strong>Worked on:</strong> {{ r.q1_work }}</div>
+        <div><strong>Wins:</strong> {{ r.q2_wins }}</div>
+        <div><strong>Challenges:</strong> {{ r.q3_challenges }}</div>
+        <div><strong>Improvements:</strong> {{ r.q4_improvements }}</div>
+      </div>
+      {% endfor %} {% else %}
+      <p class="empty">No reflections logged in this week yet.</p>
+      {% endif %}
+    </div>
+
+    <div class="section">
+      <h2>Weekly summary</h2>
+
+      {% if saved %}
+      <p class="flash-message" style="color: #0a7a28; margin-top: 4px">
+        Summary saved.
+      </p>
+      {% endif %} {% if weekly_summary %}
+      <!-- Editable weekly summary -->
+      <form method="post" action="/weekly/update" class="weekly-summary-form">
+        <input
+          type="hidden"
+          name="week_start_str"
+          value="{{ week_start.isoformat() }}"
+        />
+
+        <label for="summary-markdown"
+          ><strong>Summary (markdown):</strong></label
+        >
+        <textarea
+          id="summary-markdown"
+          name="raw_summary"
+          rows="14"
+          style="
+            width: 100%;
+            font-family: monospace;
+            padding: 0.75rem;
+            margin-top: 0.5rem;
+          "
+        >
+{{ weekly_summary.raw_summary | e }}</textarea
+        >
+
+        <div class="weekly-summary-actions">
+          <button type="button" id="copy-summary-btn" class="btn-secondary">
+            Copy summary
+          </button>
+          <button type="submit" class="btn-primary">Save edits</button>
+        </div>
+      </form>
+
+      <!-- Separate form just for regenerating with AI -->
+      <form method="post" action="/weekly/generate" style="margin-top: 1rem">
+        <input
+          type="hidden"
+          name="week_start_str"
+          value="{{ week_start.isoformat() }}"
+        />
+        <button type="submit" class="button button-secondary">
+          Regenerate summary with AI
+        </button>
+      </form>
+
+      {% elif can_generate %}
+      <!-- No summary yet, but we can generate one -->
+      <p>No weekly summary yet for this week.</p>
+      <form method="post" action="/weekly/generate">
+        <input
+          type="hidden"
+          name="week_start_str"
+          value="{{ week_start.isoformat() }}"
+        />
+        <button type="submit" class="button button-primary">
+          Generate summary with AI
+        </button>
+      </form>
+
+      {% else %}
+      <p>No reflections this week yet, so there's nothing to summarize.</p>
+      {% endif %}
+    </div>
+
+    <script>
+      const copyBtn = document.getElementById("copy-summary-btn");
+      const summaryTextarea = document.getElementById("summary-markdown");
+
+      if (copyBtn && summaryTextarea) {
+        copyBtn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(summaryTextarea.value);
+            copyBtn.textContent = "Copied!";
+            setTimeout(() => (copyBtn.textContent = "Copy summary"), 1500);
+          } catch (e) {
+            alert("Could not copy to clipboard. You can copy manually.");
+          }
+        });
+      }
+    </script>
+  </body>
+</html>
