@@ -1,0 +1,26 @@
+{% extends "base.html" %} {% block content %}
+<h1 class="page-heading">About Reflexion</h1>
+<div class="page-meta">
+  A tiny reflection tool to help you notice your own patterns.
+</div>
+
+<div class="summary-card">
+  <div class="summary-body">
+    <p>
+      Reflexion is a lightweight daily reflection app. You spend about two
+      minutes answering four prompts, and once a week the system generates a
+      digest that pulls out themes, wins, and possible experiments for the next
+      week.
+    </p>
+    <p>
+      Under the hood, it's built with FastAPI, SQLModel, and a small
+      summarization component. All your raw entries are stored in a local
+      database; the weekly digest is generated from what you actually wrote.
+    </p>
+    <p>
+      The goal isn't perfection. It's to give you just enough structure so you
+      can see how your work, energy, and mood evolve over time.
+    </p>
+  </div>
+</div>
+{% endblock %}

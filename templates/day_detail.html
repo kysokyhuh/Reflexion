@@ -1,40 +1,44 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Reflexion – {{ entry_date }}</title>
-    <style>
-        body { font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif; max-width: 800px; margin: 2rem auto; padding: 0 1rem; }
-        h1 { margin-bottom: 0.25rem; }
-        .subtitle { color: #666; margin-bottom: 1.5rem; }
-        .nav { margin-bottom: 1rem; }
-        h2 { margin-top: 1.5rem; font-size: 1rem; }
-        .answer { white-space: pre-wrap; border: 1px solid #ddd; padding: 0.75rem; border-radius: 4px; margin-top: 0.25rem; }
-        a { color: #2563eb; text-decoration: none; }
-        a:hover { text-decoration: underline; }
-    </style>
-</head>
-<body>
-    <div class="nav">
-        <a href="/history/days">← Back to daily history</a> ·
-        <a href="/today">Today</a>
+{% extends "base.html" %} {% block content %}
+<h1 class="page-heading">Reflection for {{ entry_date }}</h1>
+<div class="page-meta">Read-only view of what you wrote that day.</div>
+
+<div class="form-row">
+  <label>1. What did you work on or focus on?</label>
+  <div class="summary-card">
+    <div class="summary-body">
+      {{ reflection.q1_work | replace('\n', '<br />') | safe }}
     </div>
+  </div>
+</div>
 
-    <h1>Reflection for {{ entry_date }}</h1>
-    <div class="subtitle">
-        Read-only view of what you logged that day.
+<div class="form-row">
+  <label>2. What went well?</label>
+  <div class="summary-card">
+    <div class="summary-body">
+      {{ reflection.q2_wins | replace('\n', '<br />') | safe }}
     </div>
+  </div>
+</div>
 
-    <h2>1. What did you work on?</h2>
-    <div class="answer">{{ reflection.q1_work }}</div>
+<div class="form-row">
+  <label>3. What felt hard or draining?</label>
+  <div class="summary-card">
+    <div class="summary-body">
+      {{ reflection.q3_challenges | replace('\n', '<br />') | safe }}
+    </div>
+  </div>
+</div>
 
-    <h2>2. What went well?</h2>
-    <div class="answer">{{ reflection.q2_wins }}</div>
+<div class="form-row">
+  <label>4. If you could replay the day, what would you tweak?</label>
+  <div class="summary-card">
+    <div class="summary-body">
+      {{ reflection.q4_improvements | replace('\n', '<br />') | safe }}
+    </div>
+  </div>
+</div>
 
-    <h2>3. What was hard or frustrating?</h2>
-    <div class="answer">{{ reflection.q3_challenges }}</div>
-
-    <h2>4. What did you want to improve tomorrow?</h2>
-    <div class="answer">{{ reflection.q4_improvements }}</div>
-</body>
-</html>
+<p class="page-meta" style="margin-top: 16px">
+  <a href="/history/days">← Back to day history</a>
+</p>
+{% endblock %}

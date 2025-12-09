@@ -1,210 +1,168 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <title>Reflexion – Weekly review</title>
-    <style>
-      body {
-        font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-        max-width: 900px;
-        margin: 2rem auto;
-        padding: 0 1rem;
-      }
-      h1 {
-        margin-bottom: 0.25rem;
-      }
-      .subtitle {
-        color: #666;
-        margin-bottom: 1.5rem;
-      }
-      .nav {
-        margin-bottom: 1rem;
-      }
-      a {
-        color: #2563eb;
-        text-decoration: none;
-      }
-      a:hover {
-        text-decoration: underline;
-      }
-      .week-range {
-        font-weight: 600;
-      }
-      .section {
-        margin-top: 2rem;
-      }
-      .reflection-card {
-        border: 1px solid #eee;
-        border-radius: 4px;
-        padding: 0.75rem 1rem;
-        margin-bottom: 0.75rem;
-      }
-      .reflection-date {
-        font-weight: 600;
-        margin-bottom: 0.25rem;
-      }
-      .summary-box {
-        border: 1px solid #ddd;
-        border-radius: 4px;
-        padding: 1rem;
-        white-space: pre-wrap;
-      }
-      button {
-        padding: 0.5rem 1rem;
-        border-radius: 4px;
-        border: none;
-        background: #2563eb;
-        color: white;
-        cursor: pointer;
-      }
-      button:hover {
-        background: #1d4ed8;
-      }
-      .empty {
-        color: #777;
-      }
-      .btn-primary {
-        padding: 0.5rem 1rem;
-        border-radius: 4px;
-        border: none;
-        background: #2563eb;
-        color: white;
-        cursor: pointer;
-      }
-      .btn-primary:hover {
-        background: #1d4ed8;
-      }
-      .btn-secondary {
-        padding: 0.5rem 1rem;
-        border-radius: 4px;
-        border: 1px solid #ccc;
-        background: white;
-        color: #333;
-        cursor: pointer;
-      }
-      .btn-secondary:hover {
-        background: #f5f5f5;
-      }
-      .weekly-summary-actions {
-        margin-top: 0.75rem;
-        display: flex;
-        gap: 0.5rem;
-      }
-    </style>
-  </head>
-  <body>
-    <div class="nav">
-      <a href="/today">Today</a> ·
-      <a href="/history/days">Daily history</a>
-    </div>
-
-    <h1>Weekly review</h1>
-    <div class="subtitle">
-      <span class="week-range">{{ week_start }} → {{ week_end }}</span>
-    </div>
-
-    <div class="section">
-      <h2>Reflections this week</h2>
-      {% if reflections %} {% for r in reflections %}
-      <div class="reflection-card">
-        <div class="reflection-date">{{ r.entry_date }}</div>
-        <div><strong>Worked on:</strong> {{ r.q1_work }}</div>
-        <div><strong>Wins:</strong> {{ r.q2_wins }}</div>
-        <div><strong>Challenges:</strong> {{ r.q3_challenges }}</div>
-        <div><strong>Improvements:</strong> {{ r.q4_improvements }}</div>
-      </div>
-      {% endfor %} {% else %}
-      <p class="empty">No reflections logged in this week yet.</p>
-      {% endif %}
-    </div>
-
-    <div class="section">
-      <h2>Weekly summary</h2>
-
-      {% if saved %}
-      <p class="flash-message" style="color: #0a7a28; margin-top: 4px">
-        Summary saved.
+{% extends "base.html" %} {% block content %}
+<div class="app-card">
+  <!-- Header -->
+  <div class="card-header">
+    <div class="card-header-text">
+      <h1>Weekly review</h1>
+      <p class="subtitle">
+        Week of {{ week_start.strftime("%b %d") }} – {{ week_end.strftime("%b
+        %d, %Y") }}
       </p>
-      {% endif %} {% if weekly_summary %}
-      <!-- Editable weekly summary -->
-      <form method="post" action="/weekly/update" class="weekly-summary-form">
+    </div>
+  </div>
+
+  <!-- Week navigation -->
+  <div
+    style="
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      font-size: 13px;
+      color: var(--text-muted);
+    "
+  >
+    <a
+      href="/weekly?date_str={{ prev_week_date.isoformat() }}"
+      style="color: var(--accent); text-decoration: none"
+      >← Previous week</a
+    >
+    <span
+      >{{ week_start.strftime("%Y-%m-%d") }} – {{ week_end.strftime("%Y-%m-%d")
+      }}</span
+    >
+    <a
+      href="/weekly?date_str={{ next_week_date.isoformat() }}"
+      style="color: var(--accent); text-decoration: none"
+      >Next week →</a
+    >
+  </div>
+
+  <!-- Success banner -->
+  {% if request.query_params.get("saved") == "1" %}
+  <div class="done-banner" style="margin-bottom: 24px">
+    <div class="done-banner-text">✓ Summary saved</div>
+  </div>
+  {% endif %}
+
+  <!-- STATE 1: EMPTY - No reflections this week -->
+  {% if not reflections %}
+  <div class="empty-state">
+    <h2>No reflections recorded for this week yet</h2>
+    <p>Once you've reflected at least once, your entries will appear here.</p>
+    <a href="/today">Start today's reflection →</a>
+  </div>
+
+  <!-- STATE 2: PRE-DIGEST - Reflections exist but no summary -->
+  {% elif reflections and not weekly_summary %}
+  <div class="card-intro">
+    You've checked in
+    <strong
+      >{{ reflections|length }} {% if reflections|length == 1 %}time{% else
+      %}times{% endif %}</strong
+    >
+    this week. Generate a summary to see patterns and insights.
+  </div>
+
+  {% if can_generate %}
+  <form method="post" action="/weekly/generate">
+    <input
+      type="hidden"
+      name="week_start_str"
+      value="{{ week_start.isoformat() }}"
+    />
+    <button type="submit" class="primary">✨ Generate weekly summary</button>
+  </form>
+  {% endif %}
+
+  <!-- STATE 3: POST-DIGEST - Summary exists -->
+  {% elif weekly_summary %}
+
+  <!-- Stub warning -->
+  {% if stub_warning %}
+  <div
+    style="
+      background: rgba(249, 115, 115, 0.15);
+      border: 1px solid rgba(249, 115, 115, 0.3);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 24px;
+      color: var(--text-error);
+      font-size: var(--size-sm);
+    "
+  >
+    ⚠️ This summary was generated using the fallback summarizer. Edit it to
+    improve accuracy or add personal insights.
+  </div>
+  {% endif %}
+
+  <!-- Generated timestamp -->
+  {% if generated_at %}
+  <p class="page-meta">
+    Generated {{ generated_at.strftime("%b %d, %Y at %H:%M") }} UTC
+  </p>
+  {% endif %}
+
+  <!-- Two-column layout -->
+  <div class="two-column">
+    <!-- Left: Editor -->
+    <div class="column-left">
+      <h3
+        style="
+          font-size: var(--size-h2);
+          color: var(--text-primary);
+          margin: 0 0 16px;
+          font-weight: 600;
+        "
+      >
+        Edit summary
+      </h3>
+      <form method="post" action="/weekly/update">
         <input
           type="hidden"
           name="week_start_str"
           value="{{ week_start.isoformat() }}"
         />
-
-        <label for="summary-markdown"
-          ><strong>Summary (markdown):</strong></label
-        >
-        <textarea
-          id="summary-markdown"
-          name="raw_summary"
-          rows="14"
-          style="
-            width: 100%;
-            font-family: monospace;
-            padding: 0.75rem;
-            margin-top: 0.5rem;
-          "
-        >
-{{ weekly_summary.raw_summary | e }}</textarea
-        >
-
-        <div class="weekly-summary-actions">
-          <button type="button" id="copy-summary-btn" class="btn-secondary">
-            Copy summary
-          </button>
-          <button type="submit" class="btn-primary">Save edits</button>
+        <div class="form-row">
+          <textarea
+            id="raw_summary"
+            name="raw_summary"
+            style="min-height: 300px"
+          >
+{{ weekly_summary.raw_summary }}</textarea
+          >
+          <p
+            style="
+              font-size: var(--size-sm);
+              color: var(--text-muted);
+              margin-top: 8px;
+            "
+          >
+            Markdown formatting is supported.
+          </p>
         </div>
+        <button type="submit" class="primary">Save changes</button>
       </form>
-
-      <!-- Separate form just for regenerating with AI -->
-      <form method="post" action="/weekly/generate" style="margin-top: 1rem">
-        <input
-          type="hidden"
-          name="week_start_str"
-          value="{{ week_start.isoformat() }}"
-        />
-        <button type="submit" class="button button-secondary">
-          Regenerate summary with AI
-        </button>
-      </form>
-
-      {% elif can_generate %}
-      <!-- No summary yet, but we can generate one -->
-      <p>No weekly summary yet for this week.</p>
-      <form method="post" action="/weekly/generate">
-        <input
-          type="hidden"
-          name="week_start_str"
-          value="{{ week_start.isoformat() }}"
-        />
-        <button type="submit" class="button button-primary">
-          Generate summary with AI
-        </button>
-      </form>
-
-      {% else %}
-      <p>No reflections this week yet, so there's nothing to summarize.</p>
-      {% endif %}
     </div>
 
-    <script>
-      const copyBtn = document.getElementById("copy-summary-btn");
-      const summaryTextarea = document.getElementById("summary-markdown");
+    <!-- Right: Preview -->
+    <div class="column-right">
+      <h3
+        style="
+          font-size: var(--size-h2);
+          color: var(--text-primary);
+          margin: 0 0 16px;
+          font-weight: 600;
+        "
+      >
+        Preview
+      </h3>
+      <div class="summary-card">
+        <div class="summary-body">{{ weekly_summary.raw_summary | safe }}</div>
+      </div>
+    </div>
+  </div>
 
-      if (copyBtn && summaryTextarea) {
-        copyBtn.addEventListener("click", async () => {
-          try {
-            await navigator.clipboard.writeText(summaryTextarea.value);
-            copyBtn.textContent = "Copied!";
-            setTimeout(() => (copyBtn.textContent = "Copy summary"), 1500);
-          } catch (e) {
-            alert("Could not copy to clipboard. You can copy manually.");
-          }
-        });
-      }
-    </script>
-  </body>
-</html>
+  {% endif %}
+</div>
+{% endblock %}

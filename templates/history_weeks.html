@@ -1,19 +1,40 @@
-{% extends "base.html" %}
+{% extends "base.html" %} {% block content %}
+<h1 class="text-xl font-semibold mb-1">Weekly reviews</h1>
+<div class="text-sm text-gray-400 mb-6">
+  All generated weekly digests, newest first.
+</div>
 
-{% block content %}
-  <div class="page-title">Weekly history</div>
-  <p class="subtle">All weeks with generated summaries, newest first.</p>
-
-  {% if weeks %}
-    {% for week in weeks %}
-      <div class="card">
-        <div><strong>{{ week.week_start }} → {{ week.week_end }}</strong></div>
-        <div class="subtle">
-          <a href="/weekly?date_str={{ week.week_start }}">{{ week.preview }}</a>
+{% if weeks %}
+<div class="space-y-3">
+  {% for w in weeks %}
+  <a
+    href="/weekly?date_str={{ w.week_start.isoformat() }}"
+    class="block rounded-lg border border-gray-700 hover:border-emerald-700 bg-gray-900/50 hover:bg-gray-900/80 p-4 transition"
+  >
+    <div class="flex justify-between items-start gap-4">
+      <div class="flex-1 min-w-0">
+        <div class="text-sm font-medium text-gray-200">
+          Weekly review for {{ w.week_start.strftime("%b %d") }} – {{
+          w.week_end.strftime("%b %d, %Y") }}
+        </div>
+        <div class="text-xs text-gray-500 mt-1">
+          Created {{ w.created_at.strftime("%B %d, %Y at %H:%M") }}
         </div>
       </div>
-    {% endfor %}
-  {% else %}
-    <p>No weekly summaries yet. Once you have reflections and generate a summary, they’ll show up here.</p>
-  {% endif %}
-{% endblock %}
+      <div class="text-emerald-400 text-sm">→</div>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+
+{% else %}
+<div class="rounded-lg border border-gray-700 bg-gray-900/50 p-6 text-center">
+  <p class="text-gray-400 mb-4">No weekly summaries yet.</p>
+  <a
+    href="/weekly"
+    class="inline-block text-emerald-400 hover:text-emerald-300 text-sm underline"
+  >
+    Generate your first weekly digest →
+  </a>
+</div>
+{% endif %} {% endblock %}

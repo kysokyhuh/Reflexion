@@ -1,43 +1,42 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Reflexion – Daily history</title>
-    <style>
-        body { font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif; max-width: 800px; margin: 2rem auto; padding: 0 1rem; }
-        h1 { margin-bottom: 0.5rem; }
-        a { color: #2563eb; text-decoration: none; }
-        a:hover { text-decoration: underline; }
-        ul { list-style: none; padding-left: 0; }
-        li { padding: 0.5rem 0; border-bottom: 1px solid #eee; }
-        .date { font-weight: 600; }
-        .preview { color: #555; font-size: 0.9rem; }
-        .nav { margin-bottom: 1rem; }
-    </style>
-</head>
-<body>
-    <div class="nav">
-        <a href="/today">← Back to today</a>
+{% extends "base.html" %} {% block content %}
+<h1 class="text-xl font-semibold mb-1">Reflection history</h1>
+<div class="text-sm text-gray-400 mb-6">
+  All your daily check-ins, newest first.
+</div>
+
+{% if reflections %}
+<div class="space-y-3">
+  {% for r in reflections %}
+  <a
+    href="/history/days/{{ r.entry_date.isoformat() }}"
+    class="block rounded-lg border border-gray-700 hover:border-emerald-700 bg-gray-900/50 hover:bg-gray-900/80 p-4 transition"
+  >
+    <div class="flex justify-between items-start gap-4">
+      <div class="flex-1 min-w-0">
+        <div class="text-sm font-medium text-gray-200">
+          {{ r.entry_date.strftime("%a, %b %d, %Y") }}
+        </div>
+        <div class="text-sm text-gray-400 mt-2 line-clamp-2">
+          {{ (r.q2_wins or r.q1_work or "No content")[:100] }}{% if (r.q2_wins
+          or r.q1_work)|length > 100 %}…{% endif %}
+        </div>
+      </div>
+      <div class="text-emerald-400 text-sm">→</div>
     </div>
+  </a>
+  {% endfor %}
+</div>
 
-    <h1>Daily history</h1>
-    <p>All days you’ve logged a reflection, newest first.</p>
-
-    {% if reflections %}
-        <ul>
-            {% for r in reflections %}
-                <li>
-                    <a href="/history/days/{{ r.entry_date }}">
-                        <span class="date">{{ r.entry_date }}</span>
-                    </a>
-                    <div class="preview">
-                        {{ r.q2_wins[:80] }}{% if r.q2_wins|length > 80 %}…{% endif %}
-                    </div>
-                </li>
-            {% endfor %}
-        </ul>
-    {% else %}
-        <p>No reflections yet. Start with <a href="/today">today’s reflection</a>.</p>
-    {% endif %}
-</body>
-</html>
+{% else %}
+<div class="rounded-lg border border-gray-700 bg-gray-900/50 p-6 text-center">
+  <p class="text-gray-400 mb-4">
+    No reflections yet. Every day is a good day to start.
+  </p>
+  <a
+    href="/today"
+    class="inline-block text-emerald-400 hover:text-emerald-300 text-sm underline"
+  >
+    Begin today's check-in →
+  </a>
+</div>
+{% endif %} {% endblock %}

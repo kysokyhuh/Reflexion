@@ -1,145 +1,125 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <title>Reflexion – Today</title>
-    <style>
-      body {
-        font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-        max-width: 800px;
-        margin: 2rem auto;
-        padding: 0 1rem;
-      }
-      h1 {
-        margin-bottom: 0.25rem;
-      }
-      .subtitle {
-        color: #666;
-        margin-bottom: 1.5rem;
-      }
-      label {
-        font-weight: 600;
-        display: block;
-        margin-top: 1rem;
-      }
-      textarea {
-        width: 100%;
-        min-height: 80px;
-        padding: 0.5rem;
-        margin-top: 0.25rem;
-      }
-      button {
-        margin-top: 1.5rem;
-        padding: 0.6rem 1.2rem;
-        border: none;
-        border-radius: 4px;
-        background: #2563eb;
-        color: white;
-        font-size: 1rem;
-        cursor: pointer;
-      }
-      button:hover {
-        background: #1d4ed8;
-      }
-      .flash {
-        margin-top: 1rem;
-        color: #16a34a;
-      }
-      .weekly-preview {
-        border: 1px solid #e5e5e5;
-        border-radius: 12px;
-        padding: 16px 20px;
-        margin-bottom: 24px;
-        background: #fafafa;
-      }
-      .weekly-preview-dates {
-        color: #666;
-        font-size: 0.9rem;
-        margin: 0.5rem 0 1rem 0;
-      }
-      .weekly-preview-hint {
-        color: #777;
-        font-size: 0.9rem;
-        margin-bottom: 1rem;
-      }
-      .weekly-preview-snippet {
-        font-family: system-ui, sans-serif;
-        font-size: 14px;
-        white-space: pre-wrap;
-        background: white;
-        padding: 12px;
-        border-radius: 4px;
-        margin: 1rem 0;
-        border: 1px solid #ddd;
-      }
-      .button-secondary {
-        display: inline-block;
-        padding: 8px 14px;
-        border-radius: 8px;
-        border: 1px solid #0066ff;
-        text-decoration: none;
-        font-size: 14px;
-        color: #0066ff;
-      }
-      .button-secondary:hover {
-        background: #f0f4ff;
-      }
-    </style>
-  </head>
-  <body>
-    <h1>Today’s reflection</h1>
-    <div class="subtitle">{{ today }} · Take 2 minutes to check in.</div>
+{% extends "base.html" %} {% block content %}
+<div class="app-card">
+  <!-- Header with status badge -->
+  <div class="card-header">
+    <div class="card-header-text">
+      <h1>Today's reflection</h1>
+      <p class="subtitle">{{ today }}</p>
+    </div>
+    <div
+      class="card-header-badge {% if reflection %}done{% else %}pending{% endif %}"
+    >
+      {% if reflection %} ✓ Done for today {% else %} Not done yet {% endif %}
+    </div>
+  </div>
 
-    {% if weekly_summary %}
-    <section class="weekly-preview">
-      <h2>This week so far</h2>
-      <p class="weekly-preview-dates">{{ week_start }} → {{ week_end }}</p>
+  <!-- Intro -->
+  <p class="card-intro">
+    Take 2 minutes to reflect on your day. One or two sentences per question is
+    enough.
+  </p>
 
-      <p class="weekly-preview-hint">
-        This is your generated weekly summary in markdown. You can tweak it on
-        the weekly review page.
-      </p>
+  <!-- Done state banner (if reflection exists) -->
+  {% if reflection %}
+  <div class="done-banner">
+    <div class="done-banner-text">
+      ✓ Reflection saved. Nice work showing up today.
+    </div>
+    <a href="/weekly?date_str={{ today }}" class="done-banner-link">
+      Review this week →
+    </a>
+  </div>
+  {% endif %}
 
-      <pre class="weekly-preview-snippet">
-{{ weekly_summary.raw_summary[:220] }}{% if weekly_summary.raw_summary|length > 220 %}…{% endif %}</pre
-      >
+  <!-- Form -->
+  <form method="post" action="/today">
+    <!-- WHAT HAPPENED section -->
+    <div class="form-section">
+      <div class="form-section-label">What happened</div>
 
-      <p>
-        <a class="button-secondary" href="/weekly?date_str={{ week_start }}">
-          Open full weekly review
-        </a>
-      </p>
-    </section>
-    {% endif %}
-
-    <form method="post">
-      <label for="q1_work">1. What did you work on?</label>
-      <textarea id="q1_work" name="q1_work">
+      <div class="form-row">
+        <label for="q1_work">What did you work on or focus on today?</label>
+        <textarea
+          id="q1_work"
+          name="q1_work"
+          placeholder="A couple of bullets or one short sentence is enough."
+          required
+        >
 {{ reflection.q1_work if reflection else "" }}</textarea
-      >
+        >
+      </div>
 
-      <label for="q2_wins">2. What went well?</label>
-      <textarea id="q2_wins" name="q2_wins">
+      <div class="form-row">
+        <label for="q2_wins"
+          >What went well? Any wins, progress, or small good things?</label
+        >
+        <textarea
+          id="q2_wins"
+          name="q2_wins"
+          placeholder="Think of any small win, not just big milestones."
+          required
+        >
 {{ reflection.q2_wins if reflection else "" }}</textarea
-      >
+        >
+      </div>
+    </div>
 
-      <label for="q3_challenges">3. What was hard or frustrating?</label>
-      <textarea id="q3_challenges" name="q3_challenges">
+    <!-- WHAT YOU'LL CARRY INTO TOMORROW section -->
+    <div class="form-section">
+      <div class="form-section-label">What you'll carry into tomorrow</div>
+
+      <div class="form-row">
+        <label for="q3_challenges"
+          >What felt hard, confusing, or draining?</label
+        >
+        <textarea
+          id="q3_challenges"
+          name="q3_challenges"
+          placeholder="Be honest with yourself — this is just for you."
+          required
+        >
 {{ reflection.q3_challenges if reflection else "" }}</textarea
-      >
+        >
+      </div>
 
-      <label for="q4_improvements"
-        >4. What do you want to improve tomorrow?</label
-      >
-      <textarea id="q4_improvements" name="q4_improvements">
+      <div class="form-row">
+        <label for="q4_improvements"
+          >If you could replay today, what would you tweak?</label
+        >
+        <textarea
+          id="q4_improvements"
+          name="q4_improvements"
+          placeholder="Be honest with yourself — this is just for you."
+          required
+        >
 {{ reflection.q4_improvements if reflection else "" }}</textarea
-      >
+        >
+      </div>
+    </div>
 
-      <button type="submit">Save today’s reflection</button>
+    <!-- Save button -->
+    <div style="padding-top: 12px; border-top: 1px solid var(--border-subtle)">
+      <button type="submit" class="primary">Save reflection</button>
+    </div>
+  </form>
 
-      {% if saved %}
-      <div class="flash">Saved!</div>
-      {% endif %}
-    </form>
-  </body>
-</html>
+  <!-- Weekly summary preview (if exists) -->
+  {% if weekly_summary %}
+  <div
+    style="
+      margin-top: 32px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border-subtle);
+    "
+  >
+    <h2 class="page-heading">This week's digest</h2>
+    <p class="page-meta">
+      {{ week_start.strftime("%b %d") }} – {{ week_end.strftime("%b %d") }}
+    </p>
+    <div class="summary-card">
+      <div class="summary-body">{{ weekly_summary.raw_summary | safe }}</div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

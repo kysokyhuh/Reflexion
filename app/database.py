@@ -1,6 +1,6 @@
 from sqlmodel import SQLModel, create_engine, Session
 
-from models import DailyReflection, WeeklySummary  # noqa: F401
+from .models import DailyReflection, WeeklySummary  # noqa: F401
 
 
 DATABASE_URL = "sqlite:///./reflexion.db"
